@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anitas Mathe-Abenteuer - Rechne dich schlau!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bangers&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6C63FF;
+      --primary-light: #8B85FF;
+      --primary-dark: #4A42CC;
+      --secondary: #FF6B9D;
+      --secondary-light: #FF8FB8;
+      --accent-yellow: #FFD93D;
+      --accent-orange: #FF8C42;
+      --accent-green: #4ECB71;
+      --accent-cyan: #00D2FF;
+      --accent-pink: #FF6B9D;
+      --bg-dark: #1A1A2E;
+      --bg-medium: #16213E;
+      --bg-card: #0F3460;
+      --text-light: #FFFFFF;
+      --text-muted: #B8C4D0;
+      --star-color: #FFD93D;
+      --success: #4ECB71;
+      --error: #FF6B6B;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== ANIMATED BACKGROUND ===== */
+    .bg-stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bg-stars .star { position: absolute; background: white; border-radius: 50%; animation: twinkle var(--dur) ease-in-out infinite; opacity: 0; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.1; transform: scale(0.8); } 50% { opacity: 0.8; transform: scale(1.2); } }
+    .floating-symbol { position: absolute; font-size: 2rem; opacity: 0.08; animation: floatUp var(--dur) linear infinite; pointer-events: none; }
+    @keyframes floatUp { 0% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 0.08; } 90% { opacity: 0.08; } 100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; } }
+
+    /* ===== BANNER ===== */
+    .banner { position: sticky; top: 0; z-index: 100; background: linear-gradient(135deg, var(--primary-dark), var(--bg-medium)); border-bottom: 3px solid var(--accent-yellow); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+    .banner-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn { display: none; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.2); border-radius: 12px; color: white; font-size: 1.2rem; width: 36px; height: 36px; cursor: pointer; transition: all 0.2s; }
+    .back-btn:hover { background: rgba(255,255,255,0.2); }
+    .back-btn.visible { display: flex; align-items: center; justify-content: center; }
+    .banner-title { font-family: 'Bangers', cursive; font-size: 1.5rem; letter-spacing: 2px; background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .star-counter { display: flex; align-items: center; gap: 8px; background: rgba(255,217,61,0.15); border: 2px solid var(--accent-yellow); border-radius: 30px; padding: 6px 16px; font-weight: 800; font-size: 1.1rem; color: var(--accent-yellow); }
+    .star-counter .star-icon { font-size: 1.3rem; animation: starPulse 2s ease-in-out infinite; }
+    @keyframes starPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+    /* ===== HERO ===== */
+    .hero { position: relative; z-index: 1; text-align: center; padding: 40px 20px 20px; }
+    .hero-badge { display: inline-block; background: linear-gradient(135deg, var(--accent-orange), var(--secondary)); color: white; font-family: 'Bangers', cursive; font-size: 1rem; letter-spacing: 3px; padding: 6px 20px; border-radius: 30px; margin-bottom: 16px; text-transform: uppercase; box-shadow: 0 4px 15px rgba(255,107,157,0.4); }
+    .hero-title { font-family: 'Fredoka One', cursive; font-size: 3.2rem; line-height: 1.1; margin-bottom: 8px; text-shadow: 0 4px 20px rgba(108,99,255,0.5); }
+    .hero-title .line1 { display: block; background: linear-gradient(135deg, var(--accent-cyan), var(--primary-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-title .line2 { display: block; font-size: 2.4rem; background: linear-gradient(135deg, var(--accent-yellow), var(--accent-orange)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-subtitle { font-size: 1.1rem; color: var(--text-muted); margin-top: 10px; font-weight: 600; }
+    .mascots { display: flex; justify-content: center; gap: 24px; margin: 24px 0; flex-wrap: wrap; }
+    .mascot { text-align: center; cursor: default; transition: transform 0.3s ease; }
+    .mascot:hover { transform: translateY(-6px) scale(1.05); }
+    .mascot-avatar { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin: 0 auto 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.3); border: 3px solid rgba(255,255,255,0.2); }
+    .mascot-avatar.addi { background: linear-gradient(135deg, #FF6B6B, #FF8E8E); }
+    .mascot-avatar.multi { background: linear-gradient(135deg, #4ECB71, #7FE09B); }
+    .mascot-avatar.divi { background: linear-gradient(135deg, #00D2FF, #5BE0FF); }
+    .mascot-name { font-family: 'Bangers', cursive; font-size: 1.1rem; letter-spacing: 1px; }
+    .mascot-role { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
+    /* ===== LEVEL SELECTOR ===== */
+    .level-selector { display: flex; justify-content: center; gap: 10px; margin: 24px auto; max-width: 600px; padding: 0 16px; }
+    .level-btn { flex: 1; background: var(--bg-medium); border: 2px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 12px 8px; color: var(--text-muted); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.3s ease; text-align: center; }
+    .level-btn:hover { background: var(--bg-card); border-color: var(--primary-light); color: var(--text-light); transform: translateY(-2px); }
+    .level-btn.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-color: var(--primary-light); color: white; box-shadow: 0 4px 15px rgba(108,99,255,0.4); }
+    .level-btn .level-stars { display: block; font-size: 1.1rem; margin-bottom: 4px; }
+    .level-btn .level-label { display: block; font-size: 0.8rem; }
+
+    /* ===== MODULE CARDS ===== */
+    .modules-section { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; padding: 0 16px 40px; }
+    .modules-heading { font-family: 'Bangers', cursive; font-size: 1.5rem; text-align: center; letter-spacing: 2px; margin-bottom: 20px; color: var(--text-muted); }
+    .module-card { background: linear-gradient(135deg, var(--bg-card), var(--bg-medium)); border: 2px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 20px; margin-bottom: 16px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative; overflow: hidden; }
+    .module-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, transparent, rgba(255,255,255,0.03)); pointer-events: none; }
+    .module-card:hover { transform: translateY(-4px) scale(1.01); border-color: var(--primary-light); box-shadow: 0 8px 30px rgba(108,99,255,0.25); }
+    .module-card:active { transform: translateY(-1px) scale(0.99); }
+    .module-icon { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .module-icon.addition { background: linear-gradient(135deg, #FF6B6B, #FF8E53); }
+    .module-icon.multiplication { background: linear-gradient(135deg, #4ECB71, #2ECC71); }
+    .module-icon.division { background: linear-gradient(135deg, #00D2FF, #0088CC); }
+    .module-icon.challenge { background: linear-gradient(135deg, #FFD93D, #FF8C42); }
+    .module-info { flex: 1; }
+    .module-number { font-family: 'Bangers', cursive; font-size: 0.8rem; letter-spacing: 2px; color: var(--accent-yellow); text-transform: uppercase; }
+    .module-title { font-weight: 800; font-size: 1.15rem; margin: 2px 0; }
+    .module-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; }
+    .module-status { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+    .module-stars { font-size: 1rem; color: var(--star-color); letter-spacing: 2px; }
+    .module-badge { font-size: 0.7rem; font-weight: 700; background: var(--success); color: white; padding: 2px 10px; border-radius: 10px; display: none; }
+    .module-badge.solved { display: block; }
+    .module-arrow { font-size: 1.3rem; color: var(--text-muted); flex-shrink: 0; transition: transform 0.3s ease; }
+    .module-card:hover .module-arrow { transform: translateX(4px); color: var(--primary-light); }
+
+    /* ===== EXERCISE AREA ===== */
+    .exercise-area { display: none; position: relative; z-index: 1; max-width: 700px; margin: 0 auto; padding: 20px 16px 40px; }
+    .exercise-area.visible { display: block; }
+
+    /* Progress bar */
+    .progress-bar-container { background: var(--bg-medium); border-radius: 12px; height: 10px; margin-bottom: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent-cyan)); border-radius: 12px; transition: width 0.5s ease; width: 0%; }
+
+    /* Progress dots */
+    .progress-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+    .progress-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--bg-medium); border: 2px solid rgba(255,255,255,0.2); transition: all 0.3s; }
+    .progress-dot.current { border-color: var(--accent-yellow); background: var(--accent-yellow); box-shadow: 0 0 8px rgba(255,217,61,0.5); }
+    .progress-dot.correct { background: var(--success); border-color: var(--success); }
+    .progress-dot.wrong { background: var(--error); border-color: var(--error); }
+
+    /* Question card */
+    .question-card { background: linear-gradient(135deg, var(--bg-card), var(--bg-medium)); border: 2px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 28px 24px; margin-bottom: 20px; text-align: center; }
+    .question-label { font-family: 'Bangers', cursive; font-size: 0.9rem; color: var(--accent-yellow); letter-spacing: 2px; margin-bottom: 12px; }
+    .question-text { font-size: 1.2rem; font-weight: 700; line-height: 1.5; margin-bottom: 8px; }
+    .question-math { font-family: 'Nunito', sans-serif; font-size: 2.2rem; font-weight: 900; color: var(--accent-cyan); margin: 16px 0; letter-spacing: 2px; }
+    .question-hint { font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; font-style: italic; }
+
+    /* Answer options (multiple choice) */
+    .answer-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .answer-btn { background: var(--bg-medium); border: 2px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 16px; color: var(--text-light); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1.2rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .answer-btn:hover { border-color: var(--primary-light); background: rgba(108,99,255,0.15); transform: translateY(-2px); }
+    .answer-btn.selected { border-color: var(--primary); background: rgba(108,99,255,0.25); }
+    .answer-btn.correct { border-color: var(--success); background: rgba(78,203,113,0.2); color: var(--success); animation: popCorrect 0.4s ease; }
+    .answer-btn.wrong { border-color: var(--error); background: rgba(255,107,107,0.15); color: var(--error); animation: shake 0.4s ease; }
+    .answer-btn:disabled { cursor: default; opacity: 0.7; }
+    .answer-btn:disabled:hover { transform: none; }
+    @keyframes popCorrect { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    /* Text input answer */
+    .answer-input-wrap { display: flex; gap: 12px; margin-top: 20px; justify-content: center; align-items: center; flex-wrap: wrap; }
+    .answer-input { background: var(--bg-medium); border: 2px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 14px 20px; color: var(--text-light); font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1.4rem; text-align: center; width: 200px; outline: none; transition: border-color 0.3s; }
+    .answer-input:focus { border-color: var(--primary-light); }
+    .answer-input.correct { border-color: var(--success); color: var(--success); }
+    .answer-input.wrong { border-color: var(--error); color: var(--error); }
+    .submit-btn { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border: none; border-radius: 16px; padding: 14px 28px; color: white; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: all 0.2s; }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(108,99,255,0.4); }
+    .submit-btn:disabled { opacity: 0.5; cursor: default; }
+    .submit-btn:disabled:hover { transform: none; box-shadow: none; }
+
+    /* Feedback */
+    .feedback { margin-top: 16px; padding: 14px 20px; border-radius: 16px; font-weight: 700; font-size: 1rem; display: none; animation: fadeIn 0.3s ease; }
+    .feedback.visible { display: block; }
+    .feedback.correct { background: rgba(78,203,113,0.15); border: 2px solid var(--success); color: var(--success); }
+    .feedback.wrong { background: rgba(255,107,107,0.12); border: 2px solid var(--error); color: var(--error); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Next button */
+    .next-btn { display: none; margin: 20px auto 0; background: linear-gradient(135deg, var(--accent-orange), var(--secondary)); border: none; border-radius: 16px; padding: 14px 36px; color: white; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: all 0.2s; }
+    .next-btn.visible { display: block; }
+    .next-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255,107,157,0.4); }
+
+    /* Timer */
+    .timer-bar { display: none; background: var(--bg-medium); border-radius: 8px; height: 6px; margin-bottom: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+    .timer-bar.visible { display: block; }
+    .timer-fill { height: 100%; background: linear-gradient(90deg, var(--accent-green), var(--accent-yellow)); border-radius: 8px; transition: width 0.1s linear; width: 100%; }
+    .timer-fill.danger { background: linear-gradient(90deg, var(--error), var(--accent-orange)); }
+
+    /* ===== RESULT SCREEN ===== */
+    .result-screen { display: none; position: relative; z-index: 1; max-width: 700px; margin: 0 auto; padding: 40px 16px; text-align: center; }
+    .result-screen.visible { display: block; }
+    .result-emoji { font-size: 4rem; margin-bottom: 16px; animation: bounce 0.6s ease; }
+    @keyframes bounce { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+    .result-title { font-family: 'Fredoka One', cursive; font-size: 2rem; margin-bottom: 8px; }
+    .result-title.pass { color: var(--success); }
+    .result-title.fail { color: var(--error); }
+    .result-stats { font-size: 1.1rem; color: var(--text-muted); margin: 16px 0; line-height: 1.8; }
+    .result-stats span { color: var(--text-light); font-weight: 800; }
+    .result-stars-display { font-size: 2.5rem; letter-spacing: 8px; margin: 16px 0; }
+    .result-btn { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border: none; border-radius: 16px; padding: 16px 40px; color: white; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.1rem; cursor: pointer; transition: all 0.2s; margin: 8px; }
+    .result-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(108,99,255,0.4); }
+    .result-btn.retry { background: linear-gradient(135deg, var(--accent-orange), var(--secondary)); }
+
+    /* ===== CONFETTI ===== */
+    .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 200; overflow: hidden; }
+    .confetti-piece { position: absolute; width: 10px; height: 10px; top: -10px; animation: confettiFall var(--fall-dur) linear forwards; }
+    @keyframes confettiFall { 0% { top: -10px; transform: rotate(0deg) translateX(0); opacity: 1; } 100% { top: 110vh; transform: rotate(720deg) translateX(var(--drift)); opacity: 0; } }
+
+    /* ===== FOOTER ===== */
+    .footer { position: relative; z-index: 1; text-align: center; padding: 20px; font-size: 0.8rem; color: rgba(255,255,255,0.25); }
+
+    /* ===== ROCKET ===== */
+    .rocket-container { position: relative; height: 60px; margin: 10px auto; width: 200px; }
+    .rocket { position: absolute; font-size: 2rem; animation: rocketFly 4s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255,140,66,0.6)); }
+    @keyframes rocketFly { 0% { left: -10%; top: 50%; transform: rotate(-15deg); } 25% { top: 20%; transform: rotate(-5deg); } 50% { left: 100%; top: 30%; transform: rotate(-15deg); } 51% { left: 100%; top: 60%; opacity: 0; } 52% { left: -10%; top: 60%; opacity: 0; } 53% { left: -10%; top: 60%; opacity: 1; } 75% { top: 40%; transform: rotate(-10deg); } 100% { left: -10%; top: 50%; transform: rotate(-15deg); } }
+
+    /* ===== PLANETS ===== */
+    .planet { position: absolute; border-radius: 50%; opacity: 0.12; pointer-events: none; }
+    .planet-1 { width: 120px; height: 120px; background: radial-gradient(circle at 35% 35%, var(--accent-orange), #CC5500); top: 15%; right: 5%; animation: floatGentle 8s ease-in-out infinite; }
+    .planet-2 { width: 80px; height: 80px; background: radial-gradient(circle at 35% 35%, var(--accent-cyan), #0066AA); bottom: 30%; left: 3%; animation: floatGentle 10s ease-in-out infinite reverse; }
+    @keyframes floatGentle { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-15px) rotate(5deg); } }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 500px) {
+      .hero-title { font-size: 2.4rem; }
+      .hero-title .line2 { font-size: 1.8rem; }
+      .mascots { gap: 16px; }
+      .mascot-avatar { width: 64px; height: 64px; font-size: 2rem; }
+      .module-card { padding: 14px; gap: 12px; }
+      .module-icon { width: 52px; height: 52px; font-size: 1.5rem; }
+      .banner-title { font-size: 1.2rem; }
+      .question-math { font-size: 1.8rem; }
+      .answer-options { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .answer-btn { padding: 12px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background -->
+  <div class="bg-stars" id="bgStars"></div>
+  <div id="floatingSymbols"></div>
+  <div class="planet planet-1"></div>
+  <div class="planet planet-2"></div>
+
+  <!-- Banner -->
+  <div class="banner">
+    <div class="banner-left">
+      <button class="back-btn" id="backBtn" onclick="goToMenu()">&#8592;</button>
+      <div class="banner-title">Anitas Mathe-Abenteuer</div>
+    </div>
+    <div class="star-counter">
+      <span class="star-icon">⭐</span>
+      <span id="totalStars">0</span>
+    </div>
+  </div>
+
+  <!-- Hero Section -->
+  <div class="hero" id="heroSection">
+    <div class="hero-badge">Mission Mathematik</div>
+    <div class="hero-title">
+      <span class="line1">Mathe-Abenteuer</span>
+      <span class="line2">Rechne dich schlau!</span>
+    </div>
+    <div class="rocket-container"><div class="rocket">🚀</div></div>
+    <div class="hero-subtitle">Erkunde die Welt der Zahlen mit deinen drei Mathe-Helden!</div>
+    <div class="mascots">
+      <div class="mascot">
+        <div class="mascot-avatar addi">➕</div>
+        <div class="mascot-name" style="color:#FF8E8E;">Addi</div>
+        <div class="mascot-role">Additions-Held</div>
+      </div>
+      <div class="mascot">
+        <div class="mascot-avatar multi">✖️</div>
+        <div class="mascot-name" style="color:#7FE09B;">Multi</div>
+        <div class="mascot-role">Multiplikations-Genie</div>
+      </div>
+      <div class="mascot">
+        <div class="mascot-avatar divi">➗</div>
+        <div class="mascot-name" style="color:#5BE0FF;">Divi</div>
+        <div class="mascot-role">Divisions-Profi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Screen -->
+  <div id="menuScreen">
+    <div class="level-selector">
+      <button class="level-btn active" onclick="selectLevel(1)" id="levelBtn1">
+        <span class="level-stars">⭐</span>
+        <span class="level-label">Entdecker</span>
+      </button>
+      <button class="level-btn" onclick="selectLevel(2)" id="levelBtn2">
+        <span class="level-stars">⭐⭐</span>
+        <span class="level-label">Forscher</span>
+      </button>
+      <button class="level-btn" onclick="selectLevel(3)" id="levelBtn3">
+        <span class="level-stars">⭐⭐⭐</span>
+        <span class="level-label">Mathe-Held</span>
+      </button>
+    </div>
+    <div class="modules-section">
+      <div class="modules-heading">Wähle deine Mission!</div>
+      <div class="module-card" onclick="startModule('addition')">
+        <div class="module-icon addition">➕</div>
+        <div class="module-info">
+          <div class="module-number">Mission #1</div>
+          <div class="module-title">Schriftliche Addition</div>
+          <div class="module-desc">Addiere grosse Zahlen Schritt für Schritt mit dem schriftlichen Verfahren.</div>
+        </div>
+        <div class="module-status">
+          <div class="module-stars" id="stars-addition">☆☆☆</div>
+          <div class="module-badge" id="badge-addition">✓ Gelöst</div>
+        </div>
+        <div class="module-arrow">›</div>
+      </div>
+      <div class="module-card" onclick="startModule('multiplikation')">
+        <div class="module-icon multiplication">✖️</div>
+        <div class="module-info">
+          <div class="module-number">Mission #2</div>
+          <div class="module-title">Multiplizieren</div>
+          <div class="module-desc">Meistere das Einmaleins mit Zehnerpotenzen, Hundertern und Tausendern.</div>
+        </div>
+        <div class="module-status">
+          <div class="module-stars" id="stars-multiplikation">☆☆☆</div>
+          <div class="module-badge" id="badge-multiplikation">✓ Gelöst</div>
+        </div>
+        <div class="module-arrow">›</div>
+      </div>
+      <div class="module-card" onclick="startModule('division')">
+        <div class="module-icon division">➗</div>
+        <div class="module-info">
+          <div class="module-number">Mission #3</div>
+          <div class="module-title">Dividieren</div>
+          <div class="module-desc">Teile grosse Zahlen geschickt auf — mit cleveren Strategien und Tricks.</div>
+        </div>
+        <div class="module-status">
+          <div class="module-stars" id="stars-division">☆☆☆</div>
+          <div class="module-badge" id="badge-division">✓ Gelöst</div>
+        </div>
+        <div class="module-arrow">›</div>
+      </div>
+      <div class="module-card" onclick="startModule('challenge')">
+        <div class="module-icon challenge">🧩</div>
+        <div class="module-info">
+          <div class="module-number">Bonus-Mission</div>
+          <div class="module-title">Knobel-Aufgaben</div>
+          <div class="module-desc">Zahlenrätsel, fehlende Ziffern und knifflige Denkaufgaben für echte Profis!</div>
+        </div>
+        <div class="module-status">
+          <div class="module-stars" id="stars-challenge">☆☆☆</div>
+          <div class="module-badge" id="badge-challenge">✓ Gelöst</div>
+        </div>
+        <div class="module-arrow">›</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercise Area -->
+  <div class="exercise-area" id="exerciseArea">
+    <div class="timer-bar" id="timerBar"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="progress-bar-container"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="progress-dots" id="progressDots"></div>
+    <div class="question-card" id="questionCard">
+      <div class="question-label" id="questionLabel">Frage 1 von 10</div>
+      <div class="question-text" id="questionText"></div>
+      <div class="question-math" id="questionMath"></div>
+      <div class="question-hint" id="questionHint"></div>
+      <div class="answer-options" id="answerOptions"></div>
+      <div class="answer-input-wrap" id="answerInputWrap" style="display:none;">
+        <input type="number" class="answer-input" id="answerInput" placeholder="?" autocomplete="off">
+        <button class="submit-btn" id="submitBtn" onclick="checkTextAnswer()">Prüfen</button>
+      </div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Weiter →</button>
+  </div>
+
+  <!-- Result Screen -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-stats" id="resultStats"></div>
+    <div class="result-stars-display" id="resultStarsDisplay"></div>
+    <div>
+      <button class="result-btn retry" onclick="retryModule()">Nochmal versuchen</button>
+      <button class="result-btn" onclick="goToMenu()">Zurück zum Menü</button>
+    </div>
+  </div>
+
+  <!-- Confetti container -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <!-- Footer -->
+  <div class="footer">Anitas Mathe-Abenteuer &middot; Rechne dich schlau! 🚀</div>
+
+<script>
+// =====================================================================
+// CONFIGURATION
+// =====================================================================
+const LEVELS = {
+  1: { name: 'Entdecker', passThreshold: 70, starMultiplier: 1 },
+  2: { name: 'Forscher', passThreshold: 75, starMultiplier: 2 },
+  3: { name: 'Mathe-Held', passThreshold: 80, starMultiplier: 3 }
+};
+
+const TIMER_SECONDS = { 1: 0, 2: 0, 3: 20 }; // Only level 3 has timer
+
+// =====================================================================
+// STATE
+// =====================================================================
+let state = {
+  currentLevel: parseInt(localStorage.getItem('matheLevel')) || 1,
+  currentModule: null,
+  currentQuestion: 0,
+  totalQuestions: 0,
+  correctAnswers: 0,
+  totalStars: parseInt(localStorage.getItem('matheStars')) || 0,
+  completedModules: JSON.parse(localStorage.getItem('matheCompleted') || '{}'),
+  questions: [],
+  answered: false,
+  timerInterval: null,
+  timerRemaining: 0,
+  questionResults: []
+};
+
+// =====================================================================
+// QUESTION DATA / GENERATORS
+// =====================================================================
+
+// Helper: random int in range [min, max]
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+// Helper: shuffle array
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Helper: generate wrong answers near correct
+function nearAnswers(correct, count, spread) {
+  const wrongs = new Set();
+  let attempts = 0;
+  while (wrongs.size < count && attempts < 200) {
+    let delta = randInt(1, spread) * (Math.random() < 0.5 ? -1 : 1);
+    let w = correct + delta;
+    if (w > 0 && w !== correct && !wrongs.has(w)) wrongs.add(w);
+    attempts++;
+  }
+  // fallback
+  while (wrongs.size < count) wrongs.add(correct + wrongs.size + 1);
+  return [...wrongs];
+}
+
+// Format number with apostrophe as thousands separator (Swiss style)
+function fmt(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+}
+
+// ========== ADDITION ==========
+function generateAddition(level) {
+  const questions = [];
+  const numQ = level === 1 ? 10 : level === 2 ? 12 : 14;
+
+  for (let i = 0; i < numQ; i++) {
+    let a, b, c;
+    if (level === 1) {
+      // Simple 2-number addition, 3-4 digit numbers
+      a = randInt(100, 9999);
+      b = randInt(100, 9999);
+      const answer = a + b;
+      const wrongs = nearAnswers(answer, 3, Math.max(50, Math.floor(answer * 0.05)));
+      questions.push({
+        type: 'mc',
+        label: `Frage ${i+1} von ${numQ}`,
+        text: 'Berechne die Summe:',
+        math: `${fmt(a)} + ${fmt(b)} = ?`,
+        answer: answer,
+        options: shuffle([answer, ...wrongs]),
+        hint: 'Tipp: Addiere stellenweise von rechts nach links.'
+      });
+    } else if (level === 2) {
+      if (i < 6) {
+        // 2 numbers, 4-5 digits
+        a = randInt(1000, 99999);
+        b = randInt(1000, 99999);
+      } else {
+        // 3 numbers
+        a = randInt(100, 9999);
+        b = randInt(100, 9999);
+        c = randInt(100, 9999);
+      }
+      const answer = c ? a + b + c : a + b;
+      const mathStr = c ? `${fmt(a)} + ${fmt(b)} + ${fmt(c)} = ?` : `${fmt(a)} + ${fmt(b)} = ?`;
+      questions.push({
+        type: 'input',
+        label: `Frage ${i+1} von ${numQ}`,
+        text: c ? 'Addiere alle drei Zahlen:' : 'Berechne die Summe:',
+        math: mathStr,
+        answer: answer,
+        hint: c ? 'Tipp: Addiere zuerst zwei Zahlen, dann die dritte.' : ''
+      });
+    } else {
+      // Level 3: larger numbers, timed, input only
+      if (i < 5) {
+        a = randInt(10000, 999999);
+        b = randInt(10000, 999999);
+        const answer = a + b;
+        questions.push({
+          type: 'input',
+          label: `Frage ${i+1} von ${numQ}`,
+          text: 'Berechne schnell:',
+          math: `${fmt(a)} + ${fmt(b)} = ?`,
+          answer: answer,
+          hint: ''
+        });
+      } else if (i < 10) {
+        a = randInt(1000, 99999);
+        b = randInt(1000, 99999);
+        c = randInt(1000, 99999);
+        const answer = a + b + c;
+        questions.push({
+          type: 'input',
+          label: `Frage ${i+1} von ${numQ}`,
+          text: 'Addiere alle drei Zahlen:',
+          math: `${fmt(a)} + ${fmt(b)} + ${fmt(c)} = ?`,
+          answer: answer,
+          hint: ''
+        });
+      } else {
+        // Missing number: a + ? = sum
+        a = randInt(1000, 50000);
+        const answer = randInt(1000, 50000);
+        const sum = a + answer;
+        questions.push({
+          type: 'input',
+          label: `Frage ${i+1} von ${numQ}`,
+          text: 'Welche Zahl fehlt?',
+          math: `${fmt(a)} + ? = ${fmt(sum)}`,
+          answer: answer,
+          hint: ''
+        });
+      }
+    }
+  }
+  return questions;
+}
+
+// ========== MULTIPLICATION ==========
+function generateMultiplikation(level) {
+  const questions = [];
+  const numQ = level === 1 ? 10 : level === 2 ? 12 : 14;
+
+  for (let i = 0; i < numQ; i++) {
+    let a, b, answer;
+    if (level === 1) {
+      // Powers of 10 and simple hundreds
+      const types = [
+        () => { a = randInt(1,99) * 10; b = 10; },
+        () => { a = randInt(2,9); b = randInt(1,9) * 100; },
+        () => { a = randInt(2,9); b = randInt(1,9) * 1000; },
+        () => { a = randInt(10,999); b = 10; },
+        () => { a = randInt(10,99); b = 100; },
+      ];
+      types[i % types.length]();
+      answer = a * b;
+      const wrongs = nearAnswers(answer, 3, Math.max(100, Math.floor(answer * 0.15)));
+      questions.push({
+        type: 'mc',
+        label: `Frage ${i+1} von ${numQ}`,
+        text: 'Berechne das Produkt:',
+        math: `${fmt(a)} × ${fmt(b)} = ?`,
+        answer: answer,
+        options: shuffle([answer, ...wrongs]),
+        hint: 'Tipp: Multipliziere die Ziffern, dann hänge die Nullen an.'
+      });
+    } else if (level === 2) {
+      // More complex: hundreds × single, thousands, multi-step
+      if (i < 4) {
+        a = randInt(2,9);
+        b = randInt(1,9) * randInt(1,9) * 100;
+        answer = a * b;
+      } else if (i < 8) {
+        a = randInt(10,99);
+        b = randInt(1,9) * 100;
+        answer = a * b;
+      } else {
+        // Factor chains: a × b × c
+        a = randInt(2,9);
+        b = randInt(2,9);
+        const c = randInt(10,100) * 10;
+        answer = a * b * c;
+        questions.push({
+          type: 'input',
+          label: `Frage ${i+1} von ${numQ}`,
+          text: 'Berechne Schritt für Schritt:',
+          math: `${a} × ${b} × ${fmt(c)} = ?`,
+          answer: answer,
+          hint: 'Tipp: Multipliziere zuerst die kleinen Zahlen.'
+        });
+        continue;
+      }
+      questions.push({
+        type: 'input',
+        label: `Frage ${i+1} von ${numQ}`,
+        text: 'Berechne das Produkt:',
+        math: `${fmt(a)} × ${fmt(b)} = ?`,
+        answer: answer,
+        hint: ''
+      });
+    } else {
+      // Level 3: timed, harder
+      if (i < 5) {
+        a = randInt(10,99);
+        b = randInt(1,9) * 1000;
+        answer = a * b;
+      } else if (i < 10) {
+        a = randInt(100,999);
+        b = randInt(10,99) * 10;
+        answer = a * b;
+      } else {
+        // Missing factor: ? × b = product
+        b = randInt(1,9) * randInt(10,100) * 10;
+        answer = randInt(2,9);
+        const product = answer * b;
+        questions.push({
+          type: 'input',
+          label: `Frage ${i+1} von ${numQ}`,
+          text: 'Welcher Faktor fehlt?',
+          math: `? × ${fmt(b)} = ${fmt(product)}`,
+          answer: answer,
+          hint: ''
+        });
+        continue;
+      }
+      questions.push({
+        type: 'input',
+        label: `Frage ${i+1} von ${numQ}`,
+        text: 'Berechne schnell:',
+        math: `${fmt(a)} × ${fmt(b)} = ?`,
+        answer: answer,
+        hint: ''
+      });
+    }
+  }
+  return questions;
+}
+
+// ========== DIVISION ==========
+function generateDivision(level) {
+  const questions = [];
+  const numQ = level === 1 ? 10 : level === 2 ? 12 : 14;
+
+  for (let i = 0; i < numQ; i++) {
+    let dividend, divisor, answer;
+    if (level === 1) {
+      // Divide by 10, 100, simple division
+      const types = [
+        () => { divisor = 10; answer = randInt(10, 9999); dividend = answer * divisor; },
+        () => { divisor = 100; answer = randInt(1, 999); dividend = answer * divisor; },
+        () => { divisor = randInt(2, 9); answer = randInt(10, 999); dividend = answer * divisor; },
+        () => { divisor = 10; answer = randInt(100, 99999); dividend = answer * divisor; },
+        () => { divisor = randInt(2, 9); answer = randInt(100, 9999); dividend = answer * divisor; },
+      ];
+      types[i % types.length]();
+      const wrongs = nearAnswers(answer, 3, Math.max(10, Math.floor(answer * 0.15)));
+      questions.push({
+        type: 'mc',
+        label: `Frage ${i+1} von ${numQ}`,
+        text: 'Berechne:',
+        math: `${fmt(dividend)} ÷ ${fmt(divisor)} = ?`,
+        answer: answer,
+        options: shuffle([answer, ...wrongs]),
+        hint: 'Tipp: Division ist das Gegenteil der Multiplikation.'
+      });
+    } else if (level === 2) {
+      // Divide by 10, 100, 1000, and larger divisors
+      if (i < 4) {
+        divisor = [10, 100, 1000][i % 3];
+        answer = randInt(10, 9999);
+        dividend = answer * divisor;
+      } else if (i < 8) {
+        divisor = randInt(2, 9) * 100;
+        answer = randInt(2, 99);
+        dividend = answer * divisor;
+      } else {
+        // Chain: dividend ÷ a ÷ b
+        const a = randInt(2, 5) * 10;
+        const b = randInt(2, 5);
+        answer = randInt(10, 200);
+        dividend = answer * a * b;
+        questions.push({
+          type: 'input',
+          label: `Frage ${i+1} von ${numQ}`,
+          text: 'Berechne Schritt für Schritt:',
+          math: `${fmt(dividend)} ÷ ${a} ÷ ${b} = ?`,
+          answer: answer,
+          hint: 'Tipp: Teile der Reihe nach.'
+        });
+        continue;
+      }
+      questions.push({
+        type: 'input',
+        label: `Frage ${i+1} von ${numQ}`,
+        text: 'Berechne:',
+        math: `${fmt(dividend)} ÷ ${fmt(divisor)} = ?`,
+        answer: answer,
+        hint: ''
+      });
+    } else {
+      // Level 3: timed
+      if (i < 5) {
+        divisor = randInt(2, 9) * 1000;
+        answer = randInt(2, 99);
+        dividend = answer * divisor;
+      } else if (i < 10) {
+        divisor = randInt(2, 9) * 100;
+        answer = randInt(10, 999);
+        dividend = answer * divisor;
+      } else {
+        // Missing: dividend ÷ ? = answer
+        answer = randInt(10, 999);
+        divisor = randInt(2, 9) * 100;
+        dividend = answer * divisor;
+        questions.push({
+          type: 'input',
+          label: `Frage ${i+1} von ${numQ}`,
+          text: 'Welcher Teiler fehlt?',
+          math: `${fmt(dividend)} ÷ ? = ${fmt(answer)}`,
+          answer: divisor,
+          hint: ''
+        });
+        continue;
+      }
+      questions.push({
+        type: 'input',
+        label: `Frage ${i+1} von ${numQ}`,
+        text: 'Berechne schnell:',
+        math: `${fmt(dividend)} ÷ ${fmt(divisor)} = ?`,
+        answer: answer,
+        hint: ''
+      });
+    }
+  }
+  return questions;
+}
+
+// ========== CHALLENGE ==========
+function generateChallenge(level) {
+  const questions = [];
+  const numQ = level === 1 ? 8 : level === 2 ? 10 : 12;
+
+  // Mix of addition, multiplication, division puzzles
+  for (let i = 0; i < numQ; i++) {
+    const cat = i % 3; // rotate through categories
+    if (level === 1) {
+      if (cat === 0) {
+        // Doubling chain: what is X doubled three times?
+        const start = randInt(5, 50) * 10;
+        const answer = start * 8; // doubled 3 times
+        const wrongs = nearAnswers(answer, 3, Math.floor(answer * 0.2));
+        questions.push({
+          type: 'mc',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: `Du verdoppelst ${fmt(start)} dreimal hintereinander. Was kommt heraus?`,
+          math: `${fmt(start)} → × 2 → × 2 → × 2 = ?`,
+          answer: answer,
+          options: shuffle([answer, ...wrongs]),
+          hint: 'Tipp: Verdoppeln heisst × 2!'
+        });
+      } else if (cat === 1) {
+        // Reverse: result of operation
+        const a = randInt(100, 999);
+        const b = randInt(100, 999);
+        const sum = a + b;
+        const wrongs = nearAnswers(a, 3, 50);
+        questions.push({
+          type: 'mc',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: `Welche Zahl plus ${fmt(b)} ergibt ${fmt(sum)}?`,
+          math: `? + ${fmt(b)} = ${fmt(sum)}`,
+          answer: a,
+          options: shuffle([a, ...wrongs]),
+          hint: 'Tipp: Rechne rückwärts: Summe minus bekannte Zahl.'
+        });
+      } else {
+        // Halving chain
+        const answer = randInt(10, 100) * 10;
+        const start = answer * 4; // halved twice
+        const wrongs = nearAnswers(answer, 3, 50);
+        questions.push({
+          type: 'mc',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: `Du halbierst ${fmt(start)} zweimal. Was kommt heraus?`,
+          math: `${fmt(start)} → ÷ 2 → ÷ 2 = ?`,
+          answer: answer,
+          options: shuffle([answer, ...wrongs]),
+          hint: 'Tipp: Halbieren heisst ÷ 2!'
+        });
+      }
+    } else if (level === 2) {
+      if (cat === 0) {
+        // Missing factor puzzle
+        const answer = randInt(2, 20);
+        const b = randInt(100, 500) * 10;
+        const product = answer * b;
+        questions.push({
+          type: 'input',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: 'Zahlenrätsel: Finde den fehlenden Faktor!',
+          math: `? × ${fmt(b)} = ${fmt(product)}`,
+          answer: answer,
+          hint: 'Tipp: Teile das Produkt durch den bekannten Faktor.'
+        });
+      } else if (cat === 1) {
+        // Sum and difference
+        const answer = randInt(100, 5000);
+        const other = randInt(100, 5000);
+        const sum = answer + other;
+        questions.push({
+          type: 'input',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: `Zwei Zahlen ergeben zusammen ${fmt(sum)}. Eine Zahl ist ${fmt(other)}. Was ist die andere?`,
+          math: `? + ${fmt(other)} = ${fmt(sum)}`,
+          answer: answer,
+          hint: ''
+        });
+      } else {
+        // Triple multiplication
+        const a = randInt(2, 9);
+        const b = randInt(2, 9);
+        const c = randInt(10, 100) * 10;
+        const answer = a * b * c;
+        questions.push({
+          type: 'input',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: 'Berechne geschickt:',
+          math: `${a} × ${b} × ${fmt(c)} = ?`,
+          answer: answer,
+          hint: 'Tipp: Multipliziere erst die kleinen Zahlen.'
+        });
+      }
+    } else {
+      // Level 3: harder puzzles
+      if (cat === 0) {
+        // Chain operations
+        const start = randInt(10, 50) * 1000;
+        const ops = [];
+        let val = start;
+        const numOps = randInt(2, 3);
+        let mathStr = fmt(start);
+        for (let j = 0; j < numOps; j++) {
+          if (Math.random() < 0.5 && val >= 20) {
+            const d = [2, 4, 5, 10][randInt(0, 3)];
+            if (val % d === 0) {
+              val = val / d;
+              mathStr += ` ÷ ${d}`;
+              continue;
+            }
+          }
+          const m = [2, 3, 5][randInt(0, 2)];
+          val = val * m;
+          mathStr += ` × ${m}`;
+        }
+        mathStr += ' = ?';
+        questions.push({
+          type: 'input',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: 'Kettenrechnung — berechne Schritt für Schritt:',
+          math: mathStr,
+          answer: val,
+          hint: ''
+        });
+      } else if (cat === 1) {
+        // How many X-franc notes make Y francs?
+        const noteValues = [5, 10, 20, 50, 100, 200];
+        const note = noteValues[randInt(0, noteValues.length - 1)];
+        const answer = randInt(10, 500);
+        const total = note * answer;
+        questions.push({
+          type: 'input',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: `Wie viele ${note}-Franken-Noten brauchst du für ${fmt(total)} Franken?`,
+          math: `${fmt(total)} ÷ ${note} = ?`,
+          answer: answer,
+          hint: ''
+        });
+      } else {
+        // Factor decomposition: find the other factor
+        const factors = [2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25];
+        const f1 = factors[randInt(0, factors.length - 1)];
+        const answer = randInt(100, 5000) * 10;
+        const product = f1 * answer;
+        questions.push({
+          type: 'input',
+          label: `Rätsel ${i+1} von ${numQ}`,
+          text: `Zerlege in Faktoren: ${fmt(product)} = ${f1} × ?`,
+          math: `${f1} × ? = ${fmt(product)}`,
+          answer: answer,
+          hint: ''
+        });
+      }
+    }
+  }
+  return questions;
+}
+
+// Module generator dispatch
+function generateQuestions(module, level) {
+  switch (module) {
+    case 'addition': return generateAddition(level);
+    case 'multiplikation': return generateMultiplikation(level);
+    case 'division': return generateDivision(level);
+    case 'challenge': return generateChallenge(level);
+    default: return [];
+  }
+}
+
+// =====================================================================
+// BACKGROUND ANIMATIONS
+// =====================================================================
+function createStars() {
+  const c = document.getElementById('bgStars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 3 + 1;
+    s.style.width = sz + 'px'; s.style.height = sz + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.setProperty('--dur', (Math.random() * 4 + 2) + 's');
+    s.style.animationDelay = Math.random() * 4 + 's';
+    c.appendChild(s);
+  }
+}
+function createFloatingSymbols() {
+  const c = document.getElementById('floatingSymbols');
+  const syms = ['➕','✖️','➗','🔢','💡','⭐','🎯','✨','📐','🧮'];
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'floating-symbol';
+    el.textContent = syms[i % syms.length];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.setProperty('--dur', (Math.random() * 15 + 15) + 's');
+    el.style.animationDelay = Math.random() * 20 + 's';
+    el.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+    c.appendChild(el);
+  }
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+function showScreen(screen) {
+  document.getElementById('heroSection').style.display = screen === 'menu' ? '' : 'none';
+  document.getElementById('menuScreen').style.display = screen === 'menu' ? '' : 'none';
+  document.getElementById('exerciseArea').className = screen === 'exercise' ? 'exercise-area visible' : 'exercise-area';
+  document.getElementById('resultScreen').className = screen === 'result' ? 'result-screen visible' : 'result-screen';
+  document.getElementById('backBtn').className = screen !== 'menu' ? 'back-btn visible' : 'back-btn';
+  window.scrollTo(0, 0);
+}
+
+function goToMenu() {
+  clearTimer();
+  showScreen('menu');
+  updateModuleStatuses();
+}
+
+function selectLevel(lvl) {
+  state.currentLevel = lvl;
+  localStorage.setItem('matheLevel', lvl);
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('levelBtn' + lvl).classList.add('active');
+  updateModuleStatuses();
+}
+
+function updateModuleStatuses() {
+  ['addition','multiplikation','division','challenge'].forEach(mod => {
+    const key = mod + '-' + state.currentLevel;
+    const comp = state.completedModules[key];
+    const starsEl = document.getElementById('stars-' + mod);
+    const badgeEl = document.getElementById('badge-' + mod);
+    if (comp) {
+      const sc = Math.min(comp.stars || 0, 3);
+      starsEl.textContent = '⭐'.repeat(sc) + '☆'.repeat(3 - sc);
+      badgeEl.classList.add('solved');
+    } else {
+      starsEl.textContent = '☆☆☆';
+      badgeEl.classList.remove('solved');
+    }
+  });
+}
+
+// =====================================================================
+// START MODULE
+// =====================================================================
+function startModule(module) {
+  state.currentModule = module;
+  state.questions = generateQuestions(module, state.currentLevel);
+  state.totalQuestions = state.questions.length;
+  state.currentQuestion = 0;
+  state.correctAnswers = 0;
+  state.answered = false;
+  state.questionResults = new Array(state.totalQuestions).fill(null);
+
+  showScreen('exercise');
+  renderProgressDots();
+  showQuestion();
+}
+
+function retryModule() {
+  if (state.currentModule) startModule(state.currentModule);
+}
+
+// =====================================================================
+// TIMER
+// =====================================================================
+function startTimer(seconds) {
+  if (!seconds) return;
+  const timerBar = document.getElementById('timerBar');
+  const timerFill = document.getElementById('timerFill');
+  timerBar.classList.add('visible');
+  timerFill.style.width = '100%';
+  timerFill.classList.remove('danger');
+
+  state.timerRemaining = seconds * 10; // tenths of second
+  const total = state.timerRemaining;
+
+  state.timerInterval = setInterval(() => {
+    state.timerRemaining--;
+    const pct = (state.timerRemaining / total) * 100;
+    timerFill.style.width = pct + '%';
+    if (pct < 25) timerFill.classList.add('danger');
+
+    if (state.timerRemaining <= 0) {
+      clearTimer();
+      if (!state.answered) {
+        // Time's up — mark wrong
+        state.answered = true;
+        state.questionResults[state.currentQuestion] = false;
+        updateProgressDot(state.currentQuestion, false);
+        showFeedback(false, state.questions[state.currentQuestion].answer);
+        document.getElementById('nextBtn').classList.add('visible');
+        disableInputs();
+      }
+    }
+  }, 100);
+}
+
+function clearTimer() {
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+  document.getElementById('timerBar').classList.remove('visible');
+}
+
+// =====================================================================
+// RENDER QUESTION
+// =====================================================================
+function renderProgressDots() {
+  const container = document.getElementById('progressDots');
+  container.innerHTML = '';
+  for (let i = 0; i < state.totalQuestions; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' + (i === 0 ? ' current' : '');
+    container.appendChild(dot);
+  }
+}
+
+function updateProgressDot(index, correct) {
+  const dots = document.querySelectorAll('.progress-dot');
+  if (dots[index]) {
+    dots[index].classList.remove('current');
+    dots[index].classList.add(correct ? 'correct' : 'wrong');
+  }
+}
+
+function showQuestion() {
+  clearTimer();
+  const q = state.questions[state.currentQuestion];
+  state.answered = false;
+
+  // Update progress
+  document.getElementById('progressBar').style.width = ((state.currentQuestion / state.totalQuestions) * 100) + '%';
+  const dots = document.querySelectorAll('.progress-dot');
+  dots.forEach((d, i) => { if (i === state.currentQuestion && !d.classList.contains('correct') && !d.classList.contains('wrong')) d.classList.add('current'); });
+
+  // Set content
+  document.getElementById('questionLabel').textContent = q.label;
+  document.getElementById('questionText').textContent = q.text;
+  document.getElementById('questionMath').textContent = q.math;
+  document.getElementById('questionHint').textContent = q.hint || '';
+  document.getElementById('questionHint').style.display = q.hint ? '' : 'none';
+
+  // Hide feedback & next
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').classList.remove('visible');
+
+  // Render answer area
+  const optionsEl = document.getElementById('answerOptions');
+  const inputWrap = document.getElementById('answerInputWrap');
+
+  if (q.type === 'mc') {
+    optionsEl.style.display = 'grid';
+    inputWrap.style.display = 'none';
+    optionsEl.innerHTML = '';
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.textContent = fmt(opt);
+      btn.onclick = () => checkMCAnswer(opt, btn);
+      optionsEl.appendChild(btn);
+    });
+  } else {
+    optionsEl.style.display = 'none';
+    inputWrap.style.display = 'flex';
+    const input = document.getElementById('answerInput');
+    input.value = '';
+    input.className = 'answer-input';
+    input.disabled = false;
+    input.focus();
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  // Start timer for level 3
+  const timerSec = TIMER_SECONDS[state.currentLevel];
+  if (timerSec > 0) startTimer(timerSec);
+}
+
+// =====================================================================
+// CHECK ANSWERS
+// =====================================================================
+function checkMCAnswer(selected, btnEl) {
+  if (state.answered) return;
+  state.answered = true;
+  clearTimer();
+
+  const correct = selected === state.questions[state.currentQuestion].answer;
+  if (correct) state.correctAnswers++;
+  state.questionResults[state.currentQuestion] = correct;
+
+  // Highlight buttons
+  document.querySelectorAll('.answer-btn').forEach(b => {
+    b.disabled = true;
+    const val = parseInt(b.textContent.replace(/'/g, ''));
+    if (val === state.questions[state.currentQuestion].answer) b.classList.add('correct');
+  });
+  if (!correct) btnEl.classList.add('wrong');
+
+  updateProgressDot(state.currentQuestion, correct);
+  showFeedback(correct, state.questions[state.currentQuestion].answer);
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function checkTextAnswer() {
+  if (state.answered) return;
+  const input = document.getElementById('answerInput');
+  const val = parseInt(input.value);
+  if (isNaN(val)) return;
+
+  state.answered = true;
+  clearTimer();
+
+  const correctVal = state.questions[state.currentQuestion].answer;
+  const correct = val === correctVal;
+  if (correct) state.correctAnswers++;
+  state.questionResults[state.currentQuestion] = correct;
+
+  input.disabled = true;
+  input.classList.add(correct ? 'correct' : 'wrong');
+  document.getElementById('submitBtn').disabled = true;
+
+  updateProgressDot(state.currentQuestion, correct);
+  showFeedback(correct, correctVal);
+  document.getElementById('nextBtn').classList.add('visible');
+}
+
+function disableInputs() {
+  document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+  const input = document.getElementById('answerInput');
+  input.disabled = true;
+  document.getElementById('submitBtn').disabled = true;
+}
+
+// Handle Enter key on input
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    if (!state.answered && document.getElementById('answerInputWrap').style.display !== 'none') {
+      checkTextAnswer();
+    } else if (state.answered && state.currentQuestion < state.totalQuestions - 1) {
+      nextQuestion();
+    } else if (state.answered && state.currentQuestion >= state.totalQuestions - 1) {
+      nextQuestion(); // will show results
+    }
+  }
+});
+
+// =====================================================================
+// FEEDBACK
+// =====================================================================
+function showFeedback(correct, correctAnswer) {
+  const fb = document.getElementById('feedback');
+  if (correct) {
+    const msgs = ['Super! 🎉', 'Richtig! ⭐', 'Genau! 🚀', 'Toll gemacht! 💪', 'Perfekt! ✨'];
+    fb.textContent = msgs[randInt(0, msgs.length - 1)];
+    fb.className = 'feedback visible correct';
+  } else {
+    fb.textContent = `Nicht ganz — die richtige Antwort ist ${fmt(correctAnswer)}. 💡`;
+    fb.className = 'feedback visible wrong';
+  }
+}
+
+// =====================================================================
+// NEXT QUESTION / RESULTS
+// =====================================================================
+function nextQuestion() {
+  state.currentQuestion++;
+  if (state.currentQuestion >= state.totalQuestions) {
+    showResults();
+  } else {
+    // Remove current marker from previous dot
+    document.querySelectorAll('.progress-dot').forEach(d => d.classList.remove('current'));
+    showQuestion();
+  }
+}
+
+function showResults() {
+  clearTimer();
+  const pct = Math.round((state.correctAnswers / state.totalQuestions) * 100);
+  const threshold = LEVELS[state.currentLevel].passThreshold;
+  const passed = pct >= threshold;
+  const multiplier = LEVELS[state.currentLevel].starMultiplier;
+
+  // Calculate stars: 1 for pass, 2 for ≥85%, 3 for ≥95%
+  let earnedStars = 0;
+  if (passed) {
+    earnedStars = 1;
+    if (pct >= 85) earnedStars = 2;
+    if (pct >= 95) earnedStars = 3;
+    earnedStars *= multiplier;
+  }
+
+  // Update state
+  if (passed) {
+    const key = state.currentModule + '-' + state.currentLevel;
+    const prev = state.completedModules[key];
+    if (!prev || earnedStars > (prev.stars || 0)) {
+      const prevStars = prev ? prev.stars : 0;
+      state.totalStars += (earnedStars - prevStars);
+      state.completedModules[key] = { stars: earnedStars, pct: pct };
+    }
+    localStorage.setItem('matheStars', state.totalStars);
+    localStorage.setItem('matheCompleted', JSON.stringify(state.completedModules));
+    document.getElementById('totalStars').textContent = state.totalStars;
+  }
+
+  // Render result screen
+  showScreen('result');
+  document.getElementById('resultEmoji').textContent = passed ? '🏆' : '💪';
+  const titleEl = document.getElementById('resultTitle');
+  titleEl.textContent = passed ? 'Mission geschafft!' : 'Weiter üben!';
+  titleEl.className = 'result-title ' + (passed ? 'pass' : 'fail');
+
+  document.getElementById('resultStats').innerHTML =
+    `<span>${state.correctAnswers}</span> von <span>${state.totalQuestions}</span> richtig — das sind <span>${pct}%</span><br>` +
+    (passed ? `Du brauchtest ${threshold}% zum Bestehen.` : `Du brauchst ${threshold}% zum Bestehen. Versuch es nochmal!`);
+
+  // Stars display
+  const displayStars = passed ? Math.min(earnedStars, 3 * multiplier) : 0;
+  const maxStars = 3;
+  let starsStr = '';
+  for (let i = 0; i < maxStars; i++) {
+    starsStr += i < Math.min(displayStars, 3) ? '⭐' : '☆';
+  }
+  document.getElementById('resultStarsDisplay').textContent = starsStr;
+
+  // Confetti for pass
+  if (passed) launchConfetti();
+
+  // Update progress bar to 100%
+  document.getElementById('progressBar').style.width = '100%';
+}
+
+// =====================================================================
+// CONFETTI
+// =====================================================================
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  container.innerHTML = '';
+  const colors = ['#FF6B6B','#4ECB71','#FFD93D','#00D2FF','#FF6B9D','#6C63FF','#FF8C42'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[randInt(0, colors.length - 1)];
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.width = randInt(6, 12) + 'px';
+    piece.style.height = randInt(6, 12) + 'px';
+    piece.style.setProperty('--fall-dur', (Math.random() * 2 + 2) + 's');
+    piece.style.setProperty('--drift', (Math.random() * 100 - 50) + 'px');
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    container.appendChild(piece);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 5000);
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+function init() {
+  createStars();
+  createFloatingSymbols();
+  document.getElementById('totalStars').textContent = state.totalStars;
+  selectLevel(state.currentLevel);
+  showScreen('menu');
+}
+init();
+</script>
+</body>
+</html>
